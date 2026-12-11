@@ -1,37 +1,43 @@
 <?php
-// Include the database connection file once to establish the connection.
+// ============================================================================
+// UPDATE OPERATION (update.php)
+// ============================================================================
+// This single file handles TWO phases of editing an existing user:
+// - Phase 1 (GET request):  Loads the user's current data from MySQL into the form.
+// - Phase 2 (POST request): Validates the edited values and updates the row in MySQL.
+
+// 1. Include the database connection file once so we can use $mysqli.
 // Official documentation: https://www.php.net/manual/en/function.require-once.php
 require_once("connection.php");
 
-// Arrays and variables to hold errors and success messages.
+// Initialize variables for form inputs and feedback messages.
+$name           = "";
+$age            = "";
+$email          = "";
 $errors         = [];
 $successMessage = "";
 
-// Retrieve the ID of the record to update.
-// The ID can come from GET (on first load when clicking Edit) or POST (on form submit).
-// We use the "isset()" function to safely check arrays, then cast it to an integer (int).
-// Official documentation: https://www.php.net/manual/en/function.isset.php
+// 2. Get the ID of the user to edit.
+// - On first load (clicking "Edit" in read.php), the ID comes from the URL: $_GET["id"].
+// - When submitting the form, the ID comes from the hidden input field: $_POST["id"].
+// Casting to (int) guarantees the ID is strictly a number (protects against SQL Injection).
 $id = isset($_GET["id"]) ? (int) $_GET["id"] : (isset($_POST["id"]) ? (int) $_POST["id"] : 0);
 
-// If the ID is invalid (0 or negative), redirect the user back to the list page.
-// We use the "header()" function to send a redirect response and "exit" to stop script execution.
-// Official documentation for header(): https://www.php.net/manual/en/function.header.php
-// Official documentation for exit: https://www.php.net/manual/en/function.exit.php
+// 3. If the ID is missing or invalid (0 or negative), redirect back to read.php.
+// Official documentation: https://www.php.net/manual/en/function.header.php
 if ($id <= 0) {
   header("Location: read.php");
   exit;
 }
 
-// If the form has been submitted via POST:
+// 4. Phase 2 (POST): Check if the user clicked the "Update" button.
 if (isset($_POST["update"])) {
-  // Sanitize user inputs to prevent SQL Injection issues.
-  // Official documentation: https://www.php.net/manual/en/function.mysqli-real-escape-string.php
-  $name  = mysqli_real_escape_string($mysqli, $_POST["name"]);
-  $age   = mysqli_real_escape_string($mysqli, $_POST["age"]);
-  $email = mysqli_real_escape_string($mysqli, $_POST["email"]);
+  // Read and trim the submitted form values.
+  $name  = trim($_POST["name"] ?? "");
+  $age   = trim($_POST["age"] ?? "");
+  $email = trim($_POST["email"] ?? "");
 
-  // Validation: ensure none of the fields are empty.
-  // Official documentation: https://www.php.net/manual/en/function.empty.php
+  // Basic validation: ensure none of the required fields are empty.
   if (empty($name)) {
     $errors[] = "The Name field is empty.";
   }
@@ -42,45 +48,48 @@ if (isset($_POST["update"])) {
     $errors[] = "The Email field is empty.";
   }
 
-  // If there are no validation errors, perform the UPDATE query.
+  // If there are no validation errors, sanitize and run the UPDATE query.
   if (empty($errors)) {
-    // Execute the UPDATE statement against the users table.
-    // Official documentation: https://www.php.net/manual/en/function.mysqli-query.php
-    $result = mysqli_query($mysqli, "UPDATE users SET `name` = '$name', `age` = '$age', `email` = '$email' WHERE `id` = $id");
+    // Escape text values to prevent SQL Injection.
+    $safeName  = mysqli_real_escape_string($mysqli, $name);
+    $safeAge   = (int) $age;
+    $safeEmail = mysqli_real_escape_string($mysqli, $email);
+
+    // IMPORTANT: Always include a WHERE clause in UPDATE queries!
+    // Without "WHERE id = $id", MySQL would overwrite EVERY user in the table.
+    $result = mysqli_query(
+      $mysqli,
+      "UPDATE users SET `name` = '$safeName', `age` = $safeAge, `email` = '$safeEmail' WHERE `id` = $id"
+    );
 
     if ($result) {
       $successMessage = "Data updated successfully!";
     } else {
-      // If query fails, retrieve database error using "mysqli_error()".
-      // Official documentation: https://www.php.net/manual/en/function.mysqli-error.php
       $errors[] = "Failed to update record: " . mysqli_error($mysqli);
     }
   }
 } else {
-  // Initial load (GET method): fetch the existing record from the database to populate form fields.
-  // Official documentation: https://www.php.net/manual/en/function.mysqli-query.php
+  // 5. Phase 1 (GET): Fetch the existing user record from MySQL to pre-fill the form.
   $result = mysqli_query($mysqli, "SELECT * FROM users WHERE id = $id");
 
-  // Verify we actually found a matching user record.
-  // We use the "mysqli_num_rows()" function to check the number of returned rows.
-  // Official documentation: https://www.php.net/manual/en/function.mysqli-num-rows.php
+  // Verify that a user with this ID actually exists in the database.
   if ($result && mysqli_num_rows($result) > 0) {
-    // Fetch row as an associative array.
-    // Official documentation: https://www.php.net/manual/en/function.mysqli-fetch-assoc.php
     $resultData = mysqli_fetch_assoc($result);
     $name       = $resultData["name"];
     $age        = $resultData["age"];
     $email      = $resultData["email"];
   } else {
-    // If user is not found, redirect to list.
+    // If no matching user is found, redirect back to the main list.
     header("Location: read.php");
     exit;
   }
 }
 ?>
+<!DOCTYPE html>
 <html lang="en">
 
   <head>
+    <meta charset="UTF-8">
     <title>Edit Data</title>
   </head>
 
@@ -91,41 +100,42 @@ if (isset($_POST["update"])) {
     </p>
 
     <?php
-    // Display error messages if any.
+    // Display validation or database error messages, if any.
     if (!empty($errors)) {
       foreach ($errors as $error) {
-        echo "<font color=\"red\">" . $error . "</font><br/>";
+        echo "<p style=\"color: red;\">" . htmlspecialchars($error, ENT_QUOTES, "UTF-8") . "</p>";
       }
-      echo "<br/>";
     }
 
-    // Display success message if any.
+    // Display a confirmation message when the update succeeds.
     if (!empty($successMessage)) {
-      echo "<p><font color=\"green\">" . $successMessage . "</font></p>";
-      echo "<a href=\"read.php\">View Results</a><br/><br/>";
+      echo "<p style=\"color: green;\">" . htmlspecialchars($successMessage, ENT_QUOTES, "UTF-8") . "</p>";
+      echo "<p><a href=\"read.php\">View Results</a></p>";
     }
     ?>
 
     <!--
-    HTML form to Edit / Update user record.
-    Submitting this form sends a POST request back to itself (update.php).
+    HTML form to edit an existing user.
+    Notice the hidden input for "id": when the form is submitted via POST,
+    the URL no longer contains ?id=..., so this hidden field sends the ID
+    back to update.php so it knows which row to update.
     -->
     <form name="edit" method="post" action="update.php">
       <table border="0">
         <tr>
           <td>Name</td>
           <td>
-            <input type="text" name="name" value="<?php echo $name; ?>"></td>
+            <input type="text" name="name" value="<?php echo htmlspecialchars($name, ENT_QUOTES, "UTF-8"); ?>"></td>
         </tr>
         <tr>
           <td>Age</td>
           <td>
-            <input type="number" name="age" value="<?php echo $age; ?>"></td>
+            <input type="number" name="age" value="<?php echo htmlspecialchars($age, ENT_QUOTES, "UTF-8"); ?>"></td>
         </tr>
         <tr>
           <td>Email Address</td>
           <td>
-            <input type="email" name="email" value="<?php echo $email; ?>"></td>
+            <input type="email" name="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, "UTF-8"); ?>"></td>
         </tr>
         <tr>
           <td>

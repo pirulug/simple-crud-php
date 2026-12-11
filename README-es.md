@@ -1,9 +1,9 @@
-# Guía para Principiantes: Aplicación CRUD con PHP + MySQLi
+# Guía para Principiantes: Aplicación CRUD Simple en PHP (MySQLi, sin PDO)
 
 *Leer esta guía en Inglés:* [README.md](README.md)
 
-¡Bienvenido a esta guía educativa paso a paso para principiantes!
-Este repositorio está diseñado específicamente para estudiantes que están aprendiendo PHP y conectividad a bases de datos por primera vez. Implementa un sistema **CRUD** básico utilizando **MySQLi** (MySQL Improved) sin patrones complejos de programación orientada a objetos ni frameworks.
+¡Bienvenido a este proyecto de ejemplo educativo paso a paso para novatos en PHP!
+Este repositorio está diseñado específicamente para principiantes que están aprendiendo PHP y conectividad a bases de datos por primera vez. Te enseña a realizar un sistema **CRUD** simple **sin PDO**, utilizando **MySQLi** (MySQL Improved) de forma procedural, sin patrones complejos de programación orientada a objetos ni frameworks.
 
 ## Tabla de Contenidos
 1. ¿Qué es CRUD?
@@ -78,8 +78,16 @@ $databaseName = "test";
 $databaseUsername = "root";
 $databasePassword = "";
 
-// Establece el puente con la base de datos
+// Establece el puente con la base de datos (MySQLi procedural, sin PDO)
 $mysqli = mysqli_connect($databaseHost, $databaseUsername, $databasePassword, $databaseName);
+
+// Detiene la ejecución con un mensaje claro si falla la conexión
+if (!$mysqli) {
+  die("Database connection failed: " . mysqli_connect_error());
+}
+
+// Configura UTF-8 para manejar correctamente acentos y caracteres especiales
+mysqli_set_charset($mysqli, "utf8mb4");
 ?>
 ```
 
@@ -229,14 +237,17 @@ Aquí está el código exacto dentro de `delete.php`:
 <?php
 require_once("connection.php");
 
-// Recupera el ID y lo convierte a entero
-$id = (int) $_GET["id"];
+// Recupera el ID de forma segura y lo convierte a entero
+$id = isset($_GET["id"]) ? (int) $_GET["id"] : 0;
 
-// Ejecuta la eliminación
-$result = mysqli_query($mysqli, "DELETE FROM users WHERE id = $id");
+// Solo ejecuta la eliminación si el ID es válido
+if ($id > 0) {
+  mysqli_query($mysqli, "DELETE FROM users WHERE id = $id");
+}
 
-// Redirige de regreso al listado principal
+// Redirige de regreso al listado principal y detiene la ejecución
 header("Location: read.php");
+exit;
 ?>
 ```
 
@@ -250,6 +261,8 @@ Como estudiante, debes comprender por qué se usaron ciertas funciones en este p
   Utilizamos `mysqli_real_escape_string()`. Esta función analiza la entrada del usuario y agrega barras invertidas antes de caracteres especiales (como comillas). Esto le indica a MySQL que trate la entrada como texto puro, no como código ejecutable.
 - **Por qué convertimos los IDs a `(int)`:**
   Al escribir `(int) $_GET["id"]`, garantizamos que la variable del ID sea estrictamente un número. Si un usuario intenta inyectar texto malicioso en la URL (por ejemplo, `delete.php?id=abc`), se convertirá automáticamente a `0`, bloqueando la inyección SQL a través del navegador.
+- **Por qué usamos `htmlspecialchars()` al mostrar datos:**
+  Al imprimir valores de la base de datos dentro de HTML, `htmlspecialchars()` convierte caracteres como `<` y `>` en texto seguro para que ningún código HTML o JavaScript malicioso se ejecute en el navegador (previniendo ataques XSS).
 
 ## 7. Cómo Probar el Proyecto
 

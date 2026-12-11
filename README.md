@@ -1,9 +1,9 @@
-# Beginner's Guide: PHP + MySQLi CRUD Application
+# Beginner's Guide: Simple PHP CRUD Application (MySQLi, Without PDO)
 
 *Read this guide in Spanish:* [README-es.md](README-es.md)
 
-Welcome to this beginner-friendly, step-by-step educational guide!
-This repository is designed specifically for students who are learning PHP and database connectivity for the first time. It implements a basic **CRUD** system using **MySQLi** (MySQL Improved) without complex object-oriented patterns or frameworks.
+Welcome to this beginner-friendly, step-by-step educational example!
+This repository is designed specifically for PHP beginners who are learning database connectivity for the first time. It teaches how to build a simple **CRUD** system **without PDO**, using procedural **MySQLi** (MySQL Improved), without complex object-oriented patterns or frameworks.
 
 ## Table of Contents
 1. What is CRUD?
@@ -78,8 +78,16 @@ $databaseName = "test";
 $databaseUsername = "root";
 $databasePassword = "";
 
-// Establish database bridge
+// Establish database bridge (procedural MySQLi, without PDO)
 $mysqli = mysqli_connect($databaseHost, $databaseUsername, $databasePassword, $databaseName);
+
+// Stop with a clear message if the connection fails
+if (!$mysqli) {
+  die("Database connection failed: " . mysqli_connect_error());
+}
+
+// Use UTF-8 encoding so accents and special characters are handled properly
+mysqli_set_charset($mysqli, "utf8mb4");
 ?>
 ```
 
@@ -229,14 +237,17 @@ Here is the exact code inside `delete.php`:
 <?php
 require_once("connection.php");
 
-// Retrieve ID and cast to int
-$id = (int) $_GET["id"];
+// Retrieve ID safely and cast to int
+$id = isset($_GET["id"]) ? (int) $_GET["id"] : 0;
 
-// Execute deletion
-$result = mysqli_query($mysqli, "DELETE FROM users WHERE id = $id");
+// Only execute deletion if the ID is valid
+if ($id > 0) {
+  mysqli_query($mysqli, "DELETE FROM users WHERE id = $id");
+}
 
-// Redirect back to main list
+// Redirect back to main list and stop execution
 header("Location: read.php");
+exit;
 ?>
 ```
 
@@ -250,6 +261,8 @@ As a student, you should understand why certain functions were used in this proj
   We use `mysqli_real_escape_string()`. This function automatically scans user input and adds backslashes before special characters (like quotes). This tells MySQL to treat the input as pure text, not executable code.
 - **Why we cast IDs to `(int)`:**
   By writing `(int) $_GET["id"]`, we guarantee that the ID variable is strictly a number. If a user tries to inject malicious text into the URL (e.g. `delete.php?id=abc`), it gets converted to `0`, preventing any SQL injection through the URL.
+- **Why we use `htmlspecialchars()` when displaying data:**
+  When printing database values inside HTML, `htmlspecialchars()` converts characters like `<` and `>` into safe text so malicious HTML or JavaScript cannot run in the browser (preventing XSS).
 
 ## 7. How to Test the Project
 
