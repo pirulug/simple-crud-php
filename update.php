@@ -4,7 +4,7 @@
 require_once("connection.php");
 
 // Arrays and variables to hold errors and success messages.
-$errors = [];
+$errors         = [];
 $successMessage = "";
 
 // Retrieve the ID of the record to update.
@@ -26,8 +26,8 @@ if ($id <= 0) {
 if (isset($_POST["update"])) {
   // Sanitize user inputs to prevent SQL Injection issues.
   // Official documentation: https://www.php.net/manual/en/function.mysqli-real-escape-string.php
-  $name = mysqli_real_escape_string($mysqli, $_POST["name"]);
-  $age = mysqli_real_escape_string($mysqli, $_POST["age"]);
+  $name  = mysqli_real_escape_string($mysqli, $_POST["name"]);
+  $age   = mysqli_real_escape_string($mysqli, $_POST["age"]);
   $email = mysqli_real_escape_string($mysqli, $_POST["email"]);
 
   // Validation: ensure none of the fields are empty.
@@ -47,7 +47,7 @@ if (isset($_POST["update"])) {
     // Execute the UPDATE statement against the users table.
     // Official documentation: https://www.php.net/manual/en/function.mysqli-query.php
     $result = mysqli_query($mysqli, "UPDATE users SET `name` = '$name', `age` = '$age', `email` = '$email' WHERE `id` = $id");
-    
+
     if ($result) {
       $successMessage = "Data updated successfully!";
     } else {
@@ -60,7 +60,7 @@ if (isset($_POST["update"])) {
   // Initial load (GET method): fetch the existing record from the database to populate form fields.
   // Official documentation: https://www.php.net/manual/en/function.mysqli-query.php
   $result = mysqli_query($mysqli, "SELECT * FROM users WHERE id = $id");
-  
+
   // Verify we actually found a matching user record.
   // We use the "mysqli_num_rows()" function to check the number of returned rows.
   // Official documentation: https://www.php.net/manual/en/function.mysqli-num-rows.php
@@ -68,9 +68,9 @@ if (isset($_POST["update"])) {
     // Fetch row as an associative array.
     // Official documentation: https://www.php.net/manual/en/function.mysqli-fetch-assoc.php
     $resultData = mysqli_fetch_assoc($result);
-    $name = $resultData["name"];
-    $age = $resultData["age"];
-    $email = $resultData["email"];
+    $name       = $resultData["name"];
+    $age        = $resultData["age"];
+    $email      = $resultData["email"];
   } else {
     // If user is not found, redirect to list.
     header("Location: read.php");
@@ -80,56 +80,62 @@ if (isset($_POST["update"])) {
 ?>
 <html lang="en">
 
-<head>
-  <title>Edit Data</title>
-</head>
+  <head>
+    <title>Edit Data</title>
+  </head>
 
-<body>
-  <h2>Edit Data</h2>
-  <p>
-    <a href="read.php">Home</a>
-  </p>
+  <body>
+    <h2>Edit Data</h2>
+    <p>
+      <a href="read.php">Home</a>
+    </p>
 
-  <?php
-  // Display error messages if any.
-  if (!empty($errors)) {
-    foreach ($errors as $error) {
-      echo "<font color=\"red\">" . $error . "</font><br/>";
+    <?php
+    // Display error messages if any.
+    if (!empty($errors)) {
+      foreach ($errors as $error) {
+        echo "<font color=\"red\">" . $error . "</font><br/>";
+      }
+      echo "<br/>";
     }
-    echo "<br/>";
-  }
 
-  // Display success message if any.
-  if (!empty($successMessage)) {
-    echo "<p><font color=\"green\">" . $successMessage . "</font></p>";
-    echo "<a href=\"read.php\">View Results</a><br/><br/>";
-  }
-  ?>
+    // Display success message if any.
+    if (!empty($successMessage)) {
+      echo "<p><font color=\"green\">" . $successMessage . "</font></p>";
+      echo "<a href=\"read.php\">View Results</a><br/><br/>";
+    }
+    ?>
 
-  <!--
+    <!--
     HTML form to Edit / Update user record.
     Submitting this form sends a POST request back to itself (update.php).
-  -->
-  <form name="edit" method="post" action="update.php">
-    <table border="0">
-      <tr>
-        <td>Name</td>
-        <td><input type="text" name="name" value="<?php echo $name; ?>"></td>
-      </tr>
-      <tr>
-        <td>Age</td>
-        <td><input type="number" name="age" value="<?php echo $age; ?>"></td>
-      </tr>
-      <tr>
-        <td>Email Address</td>
-        <td><input type="email" name="email" value="<?php echo $email; ?>"></td>
-      </tr>
-      <tr>
-        <td><input type="hidden" name="id" value="<?php echo $id; ?>"></td>
-        <td><input type="submit" name="update" value="Update"></td>
-      </tr>
-    </table>
-  </form>
-</body>
+    -->
+    <form name="edit" method="post" action="update.php">
+      <table border="0">
+        <tr>
+          <td>Name</td>
+          <td>
+            <input type="text" name="name" value="<?php echo $name; ?>"></td>
+        </tr>
+        <tr>
+          <td>Age</td>
+          <td>
+            <input type="number" name="age" value="<?php echo $age; ?>"></td>
+        </tr>
+        <tr>
+          <td>Email Address</td>
+          <td>
+            <input type="email" name="email" value="<?php echo $email; ?>"></td>
+        </tr>
+        <tr>
+          <td>
+            <input type="hidden" name="id" value="<?php echo $id; ?>"></td>
+          <td>
+            <input type="submit" name="update" value="Update">
+          </td>
+        </tr>
+      </table>
+    </form>
+  </body>
 
 </html>

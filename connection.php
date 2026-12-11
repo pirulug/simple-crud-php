@@ -1,8 +1,8 @@
 <?php
 // Basic configuration for the MySQL database connection.
 // Learn more about variables in PHP: https://www.php.net/manual/en/language.variables.basics.php
-$databaseHost = "localhost";
-$databaseName = "test";
+$databaseHost     = "127.0.0.1";
+$databaseName     = "test";
 $databaseUsername = "root";
 $databasePassword = "";
 

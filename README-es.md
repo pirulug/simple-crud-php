@@ -5,8 +5,6 @@
 ¡Bienvenido a esta guía educativa paso a paso para principiantes!
 Este repositorio está diseñado específicamente para estudiantes que están aprendiendo PHP y conectividad a bases de datos por primera vez. Implementa un sistema **CRUD** básico utilizando **MySQLi** (MySQL Improved) sin patrones complejos de programación orientada a objetos ni frameworks.
 
----
-
 ## Tabla de Contenidos
 1. ¿Qué es CRUD?
 2. Requisitos
@@ -20,8 +18,6 @@ Este repositorio está diseñado específicamente para estudiantes que están ap
 6. Conceptos de Seguridad para Principiantes
 7. Cómo Probar el Proyecto
 
----
-
 ## 1. ¿Qué es CRUD?
 
 **CRUD** es un acrónimo que representa las cuatro operaciones básicas que puedes realizar en una base de datos:
@@ -29,8 +25,6 @@ Este repositorio está diseñado específicamente para estudiantes que están ap
 - **R**ead (Leer): Visualizar registros existentes (por ejemplo, listar todos los usuarios registrados).
 - **U**pdate (Actualizar): Editar registros existentes (por ejemplo, cambiar el correo de un usuario).
 - **D**elete (Eliminar): Borrar registros existentes (por ejemplo, eliminar un usuario).
-
----
 
 ## 2. Requisitos
 
@@ -40,8 +34,6 @@ Para ejecutar este proyecto, necesitas tres herramientas básicas:
 3. **Servidor Web**: Un entorno de servidor local como Apache para ejecutar tus archivos PHP en un navegador web. Te recomendamos ampliamente descargar uno de los siguientes servidores locales todo en uno:
    - [Laragon](https://laragon.org/) (Muy recomendado para Windows - rápido, simple y limpio)
    - [XAMPP](https://www.apachefriends.org/) (Excelente solución multiplataforma para Windows, macOS y Linux)
-
----
 
 ## 3. Explicación de la Base de Datos (Con Código)
 
@@ -73,8 +65,6 @@ CREATE TABLE IF NOT EXISTS users (
   - `age`: Un campo de número entero de hasta 3 dígitos.
   - `email`: Un campo de texto de hasta 100 caracteres.
 
----
-
 ## 4. Estableciendo la Conexión (Con Código)
 
 Para conectar nuestros archivos PHP con nuestra base de datos MySQL, utilizamos el archivo `connection.php`.
@@ -102,19 +92,17 @@ $mysqli = mysqli_connect($databaseHost, $databaseUsername, $databasePassword, $d
 
 Si `mysqli_connect()` tiene éxito, devuelve un objeto de conexión (guardado en la variable `$mysqli`) que pasaremos a todas nuestras operaciones con la base de datos.
 
----
-
 ## 5. Flujo de Trabajo del CRUD Detallado Paso a Paso (Con Código)
 
 Este proyecto está diseñado bajo una arquitectura de **un solo archivo por operación**. Esto significa que cada archivo se encarga tanto de mostrar la interfaz visual como de ejecutar las consultas en la base de datos. Veamos cómo funciona cada archivo por dentro.
 
-### ─── C: CREATE (create.php) ───
+### C: CREATE (`create.php`)
 Este archivo se encarga de agregar un nuevo usuario a la base de datos. Funciona en dos fases dependiendo de cómo sea solicitado:
 
 #### Fase 1: Mostrar el Formulario (Petición GET)
 Cuando abres `create.php` en tu navegador por primera vez:
 1. El script inicializa tres variables vacías: `$name = ""; $age = ""; $email = "";`.
-2. PHP renderiza un formulario HTML limpio con tres campos de texto. Debido a que inicializamos las variables al inicio del archivo, estas se imprimen de forma segura como valores vacíos: `value="<?php echo $name; ?>"`.
+2. PHP renderiza un formulario HTML limpio con tres campos (`text`, `number` y `email`). Debido a que inicializamos las variables al inicio del archivo, estas se imprimen de forma segura como valores vacíos: `value="<?php echo $name; ?>"`.
 
 #### Fase 2: Procesar el Envío (Petición POST)
 Cuando el usuario llena el formulario y hace clic en el botón "Add" (Agregar):
@@ -123,7 +111,7 @@ Cuando el usuario llena el formulario y hace clic en el botón "Add" (Agregar):
 3. **Sanitización:** Limpiamos las entradas usando `mysqli_real_escape_string()`. Esto es crucial porque desactiva caracteres especiales como comillas (`'`) que podrían alterar nuestras consultas a la base de datos (técnica conocida como Inyección SQL).
 4. **Validación:** Comprobamos si algún campo se dejó vacío usando `empty()`.
 5. **Ejecución en la Base de Datos:** Si no hay errores, ejecutamos la consulta:
-   `INSERT INTO users (`name`, `age`, `email`) VALUES ("$name", "$age", "$email")`
+   ``INSERT INTO users (`name`, `age`, `email`) VALUES ('$name', '$age', '$email')``
 
 Aquí está el código PHP clave para el procesamiento:
 
@@ -152,9 +140,7 @@ if (isset($_POST["submit"])) {
 }
 ```
 
----
-
-### ─── R: READ (read.php) ───
+### R: READ (`read.php`)
 Este archivo actúa como nuestra página de inicio y lista todos los registros actuales de la base de datos en una tabla HTML.
 
 #### Ejecución Paso a Paso:
@@ -176,14 +162,12 @@ while ($res = mysqli_fetch_assoc($result)) {
   echo "<td>" . $res["email"] . "</td>";
   // Enlace que pasa el ID único en la cadena de consulta (URL)
   echo "<td><a href=\"update.php?id={$res["id"]}\">Edit</a> | 
-  <a href=\"delete.php?id={$res["id"]}\" onClick=\"return confirm('Are you sure?')\">Delete</a></td>";
+  <a href=\"delete.php?id={$res["id"]}\" onClick=\"return confirm('Are you sure you want to delete this record?')\">Delete</a></td>";
   echo "</tr>";
 }
 ```
 
----
-
-### ─── U: UPDATE (update.php) ───
+### U: UPDATE (`update.php`)
 Este archivo te permite editar la información de un usuario existente.
 
 #### Fase 1: Cargar los Datos Actuales (Petición GET)
@@ -198,7 +182,7 @@ Cuando haces clic en "Edit" (Editar) en la página de inicio:
 Cuando el usuario modifica los valores y hace clic en "Update" (Actualizar):
 1. El formulario envía una petición `POST` de regreso a `update.php`.
 2. PHP ejecuta la consulta SQL de actualización:
-   `UPDATE users SET name = "$name", age = "$age", email = "$email" WHERE id = $id`
+   ``UPDATE users SET `name` = '$name', `age` = '$age', `email` = '$email' WHERE `id` = $id``
 
 Aquí está el código clave del procesamiento:
 
@@ -230,9 +214,7 @@ if (isset($_POST["update"])) {
 }
 ```
 
----
-
-### ─── D: DELETE (delete.php) ───
+### D: DELETE (`delete.php`)
 Este archivo no tiene interfaz de usuario (HTML). Realiza una acción rápida tras bambalinas y redirige inmediatamente al usuario.
 
 #### Ejecución Paso a Paso:
@@ -258,8 +240,6 @@ header("Location: read.php");
 ?>
 ```
 
----
-
 ## 6. Conceptos de Seguridad para Principiantes
 
 Como estudiante, debes comprender por qué se usaron ciertas funciones en este proyecto:
@@ -271,8 +251,6 @@ Como estudiante, debes comprender por qué se usaron ciertas funciones en este p
 - **Por qué convertimos los IDs a `(int)`:**
   Al escribir `(int) $_GET["id"]`, garantizamos que la variable del ID sea estrictamente un número. Si un usuario intenta inyectar texto malicioso en la URL (por ejemplo, `delete.php?id=abc`), se convertirá automáticamente a `0`, bloqueando la inyección SQL a través del navegador.
 
----
-
 ## 7. Cómo Probar el Proyecto
 
 1. Inicia tu servidor web local (Laragon, XAMPP, etc.).
@@ -280,5 +258,5 @@ Como estudiante, debes comprender por qué se usaron ciertas funciones en este p
 3. Abre `connection.php` y verifica que el host, usuario, contraseña y nombre de la base de datos coincidan con los de tu entorno local.
 4. Abre tu navegador web y navega directamente al directorio raíz del proyecto:
    `http://localhost/simple-crud-php/`
-   *(Nota: ¡El nuevo archivo `index.php` redirigirá automáticamente tu navegador a `read.php`!)*
+   *(Nota: `index.php` redirigirá automáticamente tu navegador a `read.php`.)*
 5. ¡Prueba agregando un nuevo registro, editándolo, visualizando la tabla de la página de inicio y eliminando un registro para ver el ciclo CRUD completo en acción!

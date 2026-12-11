@@ -5,8 +5,6 @@
 Welcome to this beginner-friendly, step-by-step educational guide!
 This repository is designed specifically for students who are learning PHP and database connectivity for the first time. It implements a basic **CRUD** system using **MySQLi** (MySQL Improved) without complex object-oriented patterns or frameworks.
 
----
-
 ## Table of Contents
 1. What is CRUD?
 2. Requirements
@@ -20,8 +18,6 @@ This repository is designed specifically for students who are learning PHP and d
 6. Security Concepts for Beginners
 7. How to Test the Project
 
----
-
 ## 1. What is CRUD?
 
 **CRUD** is an acronym representing the four basic operations you can perform on a database:
@@ -29,8 +25,6 @@ This repository is designed specifically for students who are learning PHP and d
 - **R**ead: Viewing existing records (e.g., listing all registered users).
 - **U**pdate: Editing existing records (e.g., changing a user's email address).
 - **D**elete: Removing existing records (e.g., deleting a user).
-
----
 
 ## 2. Requirements
 
@@ -40,8 +34,6 @@ To run this project, you need three basic tools:
 3. **Web Server**: A local server environment like Apache to run your PHP files in a web browser. We highly recommend downloading one of these local servers:
    - [Laragon](https://laragon.org/) (Highly recommended for Windows - fast, simple, and clean)
    - [XAMPP](https://www.apachefriends.org/) (Excellent cross-platform solution for Windows, macOS, and Linux)
-
----
 
 ## 3. Database Setup Explained (With Code)
 
@@ -73,8 +65,6 @@ CREATE TABLE IF NOT EXISTS users (
   - `age`: An integer field up to 3 digits.
   - `email`: A text field up to 100 characters.
 
----
-
 ## 4. Establishing the Connection (With Code)
 
 To connect our PHP files with our MySQL database, we use the `connection.php` file.
@@ -102,19 +92,17 @@ $mysqli = mysqli_connect($databaseHost, $databaseUsername, $databasePassword, $d
 
 If `mysqli_connect()` succeeds, it returns a connection object (stored in the `$mysqli` variable) which we pass to all our database operations.
 
----
-
 ## 5. Detailed Step-by-Step CRUD Workflow (With Code)
 
 This project is designed with a **single-file per operation** architecture. This means each file handles both showing the interface to the user and executing the database queries. Let's look at how each file works under the hood.
 
-### ─── C: CREATE (create.php) ───
+### C: CREATE (`create.php`)
 This file handles adding a new user to the database. It works in two phases depending on how it is requested:
 
 #### Phase 1: Showing the Form (GET Request)
 When you first open `create.php` in your browser:
 1. The script initializes three empty variables: `$name = ""; $age = ""; $email = "";`.
-2. PHP renders a clean HTML form with three text inputs. Because we initialized the variables at the top, they are safely printed as empty values `value="<?php echo $name; ?>"`.
+2. PHP renders a clean HTML form with three inputs (`text`, `number`, and `email`). Because we initialized the variables at the top, they are safely printed as empty values `value="<?php echo $name; ?>"`.
 
 #### Phase 2: Processing the Submission (POST Request)
 When the user fills out the form and clicks "Add":
@@ -123,7 +111,7 @@ When the user fills out the form and clicks "Add":
 3. **Sanitization:** We clean inputs to disable characters like quotes (`'`) that could alter our database queries (known as SQL Injection).
 4. **Validation:** We check if any fields were left empty using `empty()`.
 5. **Database Execution:** If there are no errors, we execute:
-   `INSERT INTO users (`name`, `age`, `email`) VALUES ("$name", "$age", "$email")`
+   ``INSERT INTO users (`name`, `age`, `email`) VALUES ('$name', '$age', '$email')``
 
 Here is the key PHP processing code:
 
@@ -152,9 +140,7 @@ if (isset($_POST["submit"])) {
 }
 ```
 
----
-
-### ─── R: READ (read.php) ───
+### R: READ (`read.php`)
 This file acts as our homepage and lists all current records from the database in an HTML table.
 
 #### Step-by-Step Execution:
@@ -176,14 +162,12 @@ while ($res = mysqli_fetch_assoc($result)) {
   echo "<td>" . $res["email"] . "</td>";
   // Link passing the unique ID in the query string
   echo "<td><a href=\"update.php?id={$res["id"]}\">Edit</a> | 
-  <a href=\"delete.php?id={$res["id"]}\" onClick=\"return confirm('Are you sure?')\">Delete</a></td>";
+  <a href=\"delete.php?id={$res["id"]}\" onClick=\"return confirm('Are you sure you want to delete this record?')\">Delete</a></td>";
   echo "</tr>";
 }
 ```
 
----
-
-### ─── U: UPDATE (update.php) ───
+### U: UPDATE (`update.php`)
 This file allows you to edit an existing user's data.
 
 #### Phase 1: Loading the Current Data (GET Request)
@@ -198,7 +182,7 @@ When you click "Edit" on the homepage:
 When the user edits the values and clicks "Update":
 1. The form submits a `POST` request back to `update.php`.
 2. PHP runs the SQL update query:
-   `UPDATE users SET name = "$name", age = "$age", email = "$email" WHERE id = $id`
+   ``UPDATE users SET `name` = '$name', `age` = '$age', `email` = '$email' WHERE `id` = $id``
 
 Here is the key processing code:
 
@@ -230,9 +214,7 @@ if (isset($_POST["update"])) {
 }
 ```
 
----
-
-### ─── D: DELETE (delete.php) ───
+### D: DELETE (`delete.php`)
 This file has no user interface (HTML). It performs a quick action behind the scenes and immediately redirects the user.
 
 #### Step-by-Step Execution:
@@ -258,8 +240,6 @@ header("Location: read.php");
 ?>
 ```
 
----
-
 ## 6. Security Concepts for Beginners
 
 As a student, you should understand why certain functions were used in this project:
@@ -271,8 +251,6 @@ As a student, you should understand why certain functions were used in this proj
 - **Why we cast IDs to `(int)`:**
   By writing `(int) $_GET["id"]`, we guarantee that the ID variable is strictly a number. If a user tries to inject malicious text into the URL (e.g. `delete.php?id=abc`), it gets converted to `0`, preventing any SQL injection through the URL.
 
----
-
 ## 7. How to Test the Project
 
 1. Start your local web server (Laragon, XAMPP, etc.).
@@ -280,5 +258,5 @@ As a student, you should understand why certain functions were used in this proj
 3. Open `connection.php` and verify that the database host, user, password, and database name match your local environment.
 4. Open your web browser and navigate directly to the project root directory:
    `http://localhost/simple-crud-php/`
-   *(Note: The newly added `index.php` file will automatically redirect your browser to `read.php`!)*
+   *(Note: `index.php` will automatically redirect your browser to `read.php`.)*
 5. Test adding a new record, editing it, viewing the homepage table, and deleting a record to watch the entire CRUD cycle in action!
